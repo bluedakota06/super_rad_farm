@@ -15,7 +15,7 @@ function App() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Learn React
+          Super-Rad-Farm!!
         </a>
       </header>
     </div>
