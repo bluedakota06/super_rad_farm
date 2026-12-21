@@ -38,6 +38,30 @@ npm start          # http://localhost:3000
 - **`npm ci` fails and prints a long help page.** The real error is at the *top* of that output. The usual cause is an npm version that does not match the lockfile. `amplify.yml` already asks the build for Node 22 and npm 11 to avoid this. If you change dependencies, regenerate the lockfile with the same npm: `npx npm@11 install --package-lock-only`, commit `package-lock.json`, and push.
 - **Anything else:** open the build in the Amplify console, expand the failing step, and copy the first red error line (not the last).
 
+### How to tell whether you are on the real site or the demo
+- The **demo** shows a yellow bar at the top: "Demo mode: nothing here is shared". The farmer button needs no sign-in, and there is no database.
+- The **real site** has no yellow bar, and **Farmer** asks you to sign in.
+- You can also open `https://YOUR-SITE/amplify_outputs.json`. The real site shows a block of settings that includes `"data"`. If you see the website or an error page instead, the backend is not connected.
+- In the AWS console, switch to the region your Amplify app uses (shown at the top right) and check **DynamoDB → Tables** for a table with `FarmTable` in its name, and **Cognito → User pools** for one starting with `amplify-`.
+
+### If the site is in demo mode
+That means the backend was never deployed, or the website did not get its connection file. The build now stops with a message starting `STOP - amplify_outputs.json ...` instead of publishing a demo. If you see that, or you still see the yellow bar:
+1. **Check that `amplify.yml` is at the very top level of your repository** (next to `package.json` and the `amplify` folder), and that it is committed and pushed. If it is missing or inside a subfolder, Amplify ignores it, guesses a website-only build, and never creates the backend. A file in your repository takes priority over any build settings saved in the Amplify console.
+   - Quick check on your computer, from the repository folder: `git ls-files amplify.yml amplify/backend.ts package.json` should list all three with no folder in front.
+2. Redeploy and read the build log. You should see the commands from `amplify.yml`: `nvm use 22`, `npx -y npm@11 ci`, `ampx pipeline-deploy` (backend) and `ampx generate outputs` (frontend). If you see only a plain `npm ci` and `npm run build`, the file was not found.
+3. Make sure the Amplify app is connected to a **Git repository and branch** that contains the `amplify/` folder. (The console shows *Hosting → Build settings* only for apps connected to Git. In the newer console the settings are under the app's *Settings* tab.) An app created by uploading a zip does not run a backend deploy.
+4. If the backend step fails, its error names the missing permission or setting. Send me the first red error line.
+
+### Testing the backend from your own computer
+This skips the Amplify website entirely and tells you whether the code works with your AWS account:
+```
+aws configure sso        # give your computer AWS access
+npm install
+npm run sandbox          # creates a private backend (DynamoDB, login, photo bucket) and writes public/amplify_outputs.json
+npm start                # in a second terminal: no yellow bar, and Farmer asks for sign-in
+```
+Stop with Ctrl+C; `npx ampx sandbox delete` removes it.
+
 ### Create the farmer login (once)
 Nobody can sign themselves up. You create the account:
 1. AWS Console → **Amazon Cognito** → **User pools** → open the pool for this app (its name starts with `amplify-`).

@@ -23,6 +23,9 @@ frontend:
         - npx -y npm@11 ci --cache .npm --prefer-offline
         # writes public/amplify_outputs.json, which tells the website where its backend is
         - npx ampx generate outputs --branch $AWS_BRANCH --app-id $AWS_APP_ID --out-dir public
+        # stop here if the backend is missing, instead of publishing a demo that looks like the real site
+        - test -s public/amplify_outputs.json || { echo "STOP - amplify_outputs.json is missing, so the AWS backend was not deployed."; exit 1; }
+        - grep -q '"data"' public/amplify_outputs.json || { echo "STOP - amplify_outputs.json has no data API, so the AWS backend is incomplete."; exit 1; }
     build:
       commands:
         - npm run build
