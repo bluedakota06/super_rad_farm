@@ -52,7 +52,7 @@
     "constructs": "^10.8.1",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
-    "typescript": "5.1.6"
+    "typescript": "5.9.3"
   },
   "overrides": {
     "react-scripts": {
