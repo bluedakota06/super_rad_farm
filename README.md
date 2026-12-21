@@ -34,6 +34,10 @@ npm start          # http://localhost:3000
 3. Accept the build settings. Amplify reads `amplify.yml` in this project, which (a) creates the database, API, login and photo storage for that branch, then (b) builds the website.
 4. Click **Save and deploy**. The first deploy takes several minutes. When it finishes you get a web address like `https://main.xxxx.amplifyapp.com`.
 
+### If the build fails
+- **`npm ci` fails and prints a long help page.** The real error is at the *top* of that output. The usual cause is an npm version that does not match the lockfile. `amplify.yml` already asks the build for Node 22 and npm 11 to avoid this. If you change dependencies, regenerate the lockfile with the same npm: `npx npm@11 install --package-lock-only`, commit `package-lock.json`, and push.
+- **Anything else:** open the build in the Amplify console, expand the failing step, and copy the first red error line (not the last).
+
 ### Create the farmer login (once)
 Nobody can sign themselves up. You create the account:
 1. AWS Console → **Amazon Cognito** → **User pools** → open the pool for this app (its name starts with `amplify-`).
